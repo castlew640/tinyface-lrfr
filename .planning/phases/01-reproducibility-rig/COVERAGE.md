@@ -40,7 +40,9 @@ domain and are not enumerated as rows.
 - The mirror is **off the critical path**: the local atomic write completes and is verified before
   any upload is dispatched, and the upload runs as a non-blocking future so a Hub outage cannot stall
   a preemptible GPU session (D-04).
-- Every integrated capability is exercised through `lrfr/train/mirror.py`; no caller anywhere else in
-  the project names the Hub, a repository id, or a token.
+- Every integrated capability is exercised through `lrfr/mirror.py`; no caller anywhere else in
+  the project names the Hub, a repository id, or a token. (The module sits at package root rather
+  than under `lrfr/train/`, alongside `lrfr/storage.py`, so `lrfr/eval/` can reach the adapter
+  without crossing the forbidden eval-to-train boundary.)
 - The `local_dir_use_symlinks` keyword that appears in the officially published download snippet was
   removed in the 1.x client line and is not used.
