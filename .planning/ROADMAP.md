@@ -38,7 +38,13 @@ Decimal phases appear between their surrounding integers in numeric order.
   3. A toy training run killed mid-flight resumes from its checkpoint and follows the same loss trajectory as an uninterrupted run with the same seed.
   4. A checkpoint write interrupted before completion leaves the previous checkpoint intact and loadable — no truncated file can destroy a run.
   5. A notebook staged with populated cell outputs commits with outputs stripped, and every pipeline step in it is a call into the importable package rather than inline logic.
-**Plans**: TBD
+**Plans**: 4 plans
+
+Plans:
+- [ ] 01-01-PLAN.md — Tracer: walking-skeleton spine (package, host detection, four-stream seeding, config, atomic local storage, full 13-slot checkpoint)
+- [ ] 01-02-PLAN.md — Kill-and-resume proof against a structurally representative stub, plus torn-write atomicity
+- [ ] 01-03-PLAN.md — Pinned notebook manifest, imagery containment, output-stripping hook, and the thin-client bootstrap notebook
+- [ ] 01-04-PLAN.md — Private HuggingFace Hub mirror behind the one-way artifact-kind egress allowlist
 
 ### Phase 2: Data Acquisition & Preparation
 **Goal**: TinyFace imagery and its official protocol files are on persistent storage, verified, and turned into an auditable manifest and cache that preserve protocol composition exactly
@@ -123,7 +129,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 (Phases 2 and 3
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Reproducibility Rig | 0/TBD | Not started | - |
+| 1. Reproducibility Rig | 0/4 | Planned | - |
 | 2. Data Acquisition & Preparation | 0/TBD | Not started | - |
 | 3. Frozen Evaluation Harness | 0/TBD | Not started | - |
 | 4. Calibration Gate & Zero-Training Baseline | 0/TBD | Not started | - |
