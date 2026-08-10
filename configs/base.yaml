@@ -1,0 +1,50 @@
+# Base configuration values. The dataclasses in lrfr/config.py own the SCHEMA;
+# this file supplies the VALUES. Every field is given explicitly rather than
+# left to a dataclass default, so the resolved config -- and therefore the
+# config_hash recorded in every checkpoint -- is readable from one place.
+#
+# Data, model, and loss values are provisional and firm up in later phases.
+# Changing any value here changes config_hash, which is exactly the intent:
+# resuming a run into a different configuration is refused, not warned about.
+#
+# No environment interpolation. load_config() rejects oc.env outright, because
+# this file's resolved form is written to disk and hashed.
+
+seed: 1337
+run_id: dev
+
+data:
+  root: data/tinyface
+  split: test
+  image_size: 112
+  # Two workers, not eight: free-tier hosted runtimes give roughly 2 vCPU, and
+  # oversubscribing them slows decode rather than speeding it up.
+  num_workers: 2
+  batch_size: 128
+
+model:
+  backbone: ir101
+  pretrained: minchul/cvlface_adaface_ir101_webface12m
+  emb_dim: 512
+
+loss:
+  margin_head: arcface
+  margin: 28.6
+  scale: 64.0
+  # TinyFace train split identity count. Sets the class-centre matrix width,
+  # which is the parameter the margin_head checkpoint slot exists to carry.
+  num_classes: 2570
+
+train:
+  epochs: 1
+  batch_size: 64
+  lr: 0.0001
+  weight_decay: 0.0005
+  amp: true
+
+storage:
+  # null defers to the host-resolved runs root from lrfr.env.resolve_env().
+  # Set it only to override.
+  runs_root: null
+  mirror_enabled: false
+  hub_repo_id: null
