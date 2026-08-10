@@ -9,13 +9,13 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Infrastructure & Reproducibility
 
-- [ ] **INFRA-01**: Project runs from a pinned dependency lockfile using the preinstalled Colab/Kaggle torch build, never reinstalling torch
-- [ ] **INFRA-02**: A single `seed_everything` call fixes Python, NumPy, torch-CPU, and torch-CUDA RNG state, and every run records its seed
-- [ ] **INFRA-03**: Host detection identifies Colab vs Kaggle vs local and resolves persistent-storage paths accordingly
-- [ ] **INFRA-04**: Core logic lives in an importable package; notebooks are thin clients that import it rather than duplicating logic
+- [x] **INFRA-01**: Project runs from a pinned dependency lockfile using the preinstalled Colab/Kaggle torch build, never reinstalling torch
+- [x] **INFRA-02**: A single `seed_everything` call fixes Python, NumPy, torch-CPU, and torch-CUDA RNG state, and every run records its seed
+- [x] **INFRA-03**: Host detection identifies Colab vs Kaggle vs local and resolves persistent-storage paths accordingly
+- [x] **INFRA-04**: Core logic lives in an importable package; notebooks are thin clients that import it rather than duplicating logic
 - [ ] **INFRA-05**: Notebook outputs are stripped before commit so embedded base64 face images never enter git history
-- [ ] **INFRA-06**: Training checkpoints capture model, margin head, optimizer, scheduler, AMP scaler, epoch/step counters, all four RNG streams, and a config hash
-- [ ] **INFRA-07**: Checkpoints are written atomically (temp → fsync → replace) so a preemption mid-write cannot truncate and destroy a run
+- [x] **INFRA-06**: Training checkpoints capture model, margin head, optimizer, scheduler, AMP scaler, epoch/step counters, all four RNG streams, and a config hash
+- [x] **INFRA-07**: Checkpoints are written atomically (temp → fsync → replace) so a preemption mid-write cannot truncate and destroy a run
 - [ ] **INFRA-08**: A kill-and-resume test demonstrates that an interrupted run resumes to the same loss trajectory as an uninterrupted run with the same seed
 - [ ] **INFRA-09**: Every run emits a manifest recording config, git SHA, seed, and the evaluation flags that silently affect results (flip-test, fusion method)
 
@@ -121,13 +121,13 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| INFRA-01 | Phase 1 | Pending |
-| INFRA-02 | Phase 1 | Pending |
-| INFRA-03 | Phase 1 | Pending |
-| INFRA-04 | Phase 1 | Pending |
+| INFRA-01 | Phase 1 | Complete |
+| INFRA-02 | Phase 1 | Complete |
+| INFRA-03 | Phase 1 | Complete |
+| INFRA-04 | Phase 1 | Complete |
 | INFRA-05 | Phase 1 | Pending |
-| INFRA-06 | Phase 1 | Pending |
-| INFRA-07 | Phase 1 | Pending |
+| INFRA-06 | Phase 1 | Complete |
+| INFRA-07 | Phase 1 | Complete |
 | INFRA-08 | Phase 1 | Pending |
 | INFRA-09 | Phase 3 | Pending |
 | DATA-01 | Phase 2 | Pending |
@@ -163,6 +163,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | DOC-06 | Phase 6 | Pending |
 
 **Coverage:**
+
 - v1 requirements: 40 total
 - Mapped to phases: 40 ✓
 - Unmapped: 0 ✓

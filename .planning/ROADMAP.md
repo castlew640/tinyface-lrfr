@@ -42,12 +42,12 @@ Decimal phases appear between their surrounding integers in numeric order.
   4. A checkpoint write interrupted before completion leaves the previous checkpoint intact and loadable — no truncated file can destroy a run.
   5. A notebook staged with populated cell outputs commits with outputs stripped, and every pipeline step in it is a call into the importable package rather than inline logic.
 
-**Plans**: 4 plans
+**Plans**: 1/4 plans executed
 
 Plans:
 **Wave 1**
 
-- [ ] 01-01-PLAN.md — Tracer: walking-skeleton spine (package, host detection, four-stream seeding, config, atomic local storage, full 13-slot checkpoint)
+- [x] 01-01-PLAN.md — Tracer: walking-skeleton spine (package, host detection, four-stream seeding, config, atomic local storage, full 13-slot checkpoint)
 
 **Wave 2** *(blocked on Wave 1 completion)*
 
@@ -154,7 +154,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 (Phases 2 and 3
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Reproducibility Rig | 0/4 | Planned | - |
+| 1. Reproducibility Rig | 1/4 | In Progress|  |
 | 2. Data Acquisition & Preparation | 0/TBD | Not started | - |
 | 3. Frozen Evaluation Harness | 0/TBD | Not started | - |
 | 4. Calibration Gate & Zero-Training Baseline | 0/TBD | Not started | - |

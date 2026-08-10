@@ -2,18 +2,18 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-current_phase: 1
-current_phase_name: Reproducibility Rig
+current_phase: 01
+current_phase_name: reproducibility-rig
 status: executing
-stopped_at: Phase 1 context gathered
-last_updated: "2026-07-30T21:38:44.854Z"
-last_activity: 2026-07-30
-last_activity_desc: Roadmap created; 40 v1 requirements mapped across 6 phases
+stopped_at: Completed 01-01-PLAN.md
+last_updated: "2026-08-10T19:28:22.388Z"
+last_activity: 2026-08-10
+last_activity_desc: Phase 01 execution started
 progress:
   total_phases: 1
   completed_phases: 0
   total_plans: 4
-  completed_plans: 0
+  completed_plans: 1
 ---
 
 # Project State
@@ -23,16 +23,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-07-30)
 
 **Core value:** A reproducible, honestly-measured identification accuracy on a published low-resolution face recognition protocol, with a clear explanation of *why* the chosen approach works.
-**Current focus:** Phase 1 — Reproducibility Rig
+**Current focus:** Phase 01 — reproducibility-rig
 
 ## Current Position
 
-Phase: 1 of 6 (Reproducibility Rig)
-Plan: 0 of TBD in current phase
+Phase: 01 (reproducibility-rig) — EXECUTING
+Plan: 2 of 4
 Status: Ready to execute
-Last activity: 2026-07-30 — Roadmap created; 40 v1 requirements mapped across 6 phases
+Last activity: 2026-08-10 — Phase 01 execution started
 
-Progress: [░░░░░░░░░░] 0%
+Progress: [███░░░░░░░] 25%
 
 ## Performance Metrics
 
@@ -54,6 +54,11 @@ Progress: [░░░░░░░░░░] 0%
 - Trend: —
 
 *Updated after each plan completion*
+**Per-Plan Metrics:**
+
+| Plan | Duration | Tasks | Files |
+|------|----------|-------|-------|
+| Phase 01 P01 | 25m | 4 tasks | 17 files |
 
 ## Accumulated Context
 
@@ -67,6 +72,9 @@ Recent decisions affecting current work:
 - [Roadmap]: Checkpoint/resume lives in Phase 1, not in a training phase — free-tier preemption is the normal case, and retrofitting resume is the named failure mode.
 - [Roadmap]: LoRA adaptation and the SR ablation are v2 scope and excluded from this roadmap. Full fine-tuning is published to *reduce* accuracy; SR front-ends are confirmed to hurt from the benchmark's own founding paper.
 - [Research]: Data-access assumption corrected — TinyFace is a public ~141 MB Drive download requiring no data-use agreement. SCFace removed as fallback; QMUL-SurvFace is the sole fallback.
+- [Phase ?]: D-03 egress gate: as-decided — MIRRORABLE_KINDS = checkpoint, embeddings, results, manifest; imagery local-only. Phase 6 ethics note must state embeddings are mirrored.
+- [Phase ?]: lrfr/storage.py sits at package root, not lrfr/train/, so eval/ can use the adapter without crossing the forbidden eval->train boundary.
+- [Phase ?]: Local dev venv is Python 3.14 with torch 2.13 (cp314 wheel exists); this deliberately differs from EXPECTED_VERSIONS (torch 2.10) because version enforcement is host-scoped.
 
 ### Pending Todos
 
@@ -93,6 +101,6 @@ Items acknowledged and carried forward from previous milestone close:
 
 ## Session Continuity
 
-Last session: 2026-07-30T19:58:07.904Z
-Stopped at: Phase 1 context gathered
-Resume file: .planning/phases/01-reproducibility-rig/01-CONTEXT.md
+Last session: 2026-08-10T19:28:05.198Z
+Stopped at: Completed 01-01-PLAN.md
+Resume file: None
