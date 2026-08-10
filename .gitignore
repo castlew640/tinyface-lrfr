@@ -1,0 +1,47 @@
+# --- Licensed face imagery containment (D-03) ---
+# TinyFace and QMUL-SurvFace ship under research-only, no-redistribution
+# licenses. Imagery must be structurally unable to enter git history, because
+# a commit is effectively permanent (threat T-01-04). Extension rules below are
+# deliberately broad: it is cheaper to force-add a stray asset than to rewrite
+# history after a face crop has been pushed.
+data/
+runs/
+
+# Broad deny above, narrow allow here. `data/` is deliberately UNANCHORED so a
+# stray dataset directory at any depth is ignored -- that breadth is the point.
+# The cost is that it also swallows the `lrfr/data/` SOURCE package, which must
+# be tracked. Re-include the directory explicitly: git cannot re-include a file
+# whose parent directory is excluded, so the directory itself has to be
+# un-ignored first, before any pattern for the files inside it could apply.
+!lrfr/data/
+
+# Artifact extensions — checkpoints, embedding banks, archives, imagery
+*.pt
+*.npy
+*.npz
+*.zip
+*.png
+*.jpg
+*.jpeg
+
+# --- Environments ---
+.venv/
+venv/
+
+# --- Python bytecode / build ---
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+build/
+dist/
+
+# --- Notebooks ---
+# Notebook OUTPUTS can embed rendered face crops, which .gitignore cannot see
+# inside a tracked .ipynb. The nbstripout pre-commit hook covers that gap.
+.ipynb_checkpoints/
+
+# --- Tooling caches ---
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/

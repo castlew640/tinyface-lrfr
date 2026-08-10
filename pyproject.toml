@@ -1,0 +1,29 @@
+# Package metadata and dev-tool configuration for `lrfr`.
+#
+# IMPORTANT -- this file is NOT the mechanism notebooks use to import lrfr.
+# There is deliberately no editable-install step anywhere in this project.
+# Editable installs commonly require a runtime restart on hosted notebooks, and
+# a mid-notebook restart breaks the demo narrative that is this project's
+# deliverable. Notebooks prepend the repo root to sys.path instead: effective
+# immediately, no restart, and it composes with %autoreload 2.
+
+[project]
+name = "lrfr"
+version = "0.1.0"
+description = "Low-resolution face recognition on the TinyFace benchmark: a reproducibility rig and evaluation harness."
+requires-python = ">=3.12"
+# Runtime dependencies are deliberately NOT declared here. On Colab and Kaggle
+# the numeric stack is preinstalled and asserted (see lrfr/env.py), never
+# installed; declaring it here invites a resolver to "fix" the host pairing.
+# Local dev dependencies live in requirements-dev.txt.
+dependencies = []
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# Surface warnings rather than swallowing them: a silently-ignored deprecation
+# in the numeric stack is exactly the class of drift this phase exists to catch.
+filterwarnings = ["default"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100

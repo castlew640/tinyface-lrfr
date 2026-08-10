@@ -1,0 +1,59 @@
+# Local dev / test-runner dependencies for the `lrfr` package.
+#
+# SCOPE: this is the LOCAL environment only. It is a distinct artifact from the
+# notebook lockfile (plan 01-03), which pins against the versions Colab and
+# Kaggle preinstall. Do not conflate them: locally we install torch, whereas on
+# a hosted runtime installing torch is forbidden (it burns session time and
+# desyncs the torch/torchvision/CUDA pairing against the host driver).
+#
+# PROVENANCE: every distribution below was verified against its PyPI repository
+# metadata at a blocking human gate before first install (plan 01-01 Task 1;
+# threats T-01-01 / T-01-SC). All eleven resolved to their expected upstream.
+# Versions are exact `==` pins resolved at install time. Adding a package here
+# requires a fresh legitimacy check -- note that two of these are hyphenated on
+# PyPI but underscored on import, the shape typosquats exploit:
+#   pytorch-metric-learning -> import pytorch_metric_learning
+#   huggingface-hub         -> import huggingface_hub
+#
+# INSTALL (two steps, deliberately):
+#   .venv/bin/pip install --index-url https://download.pytorch.org/whl/cpu \
+#       torch==2.13.0+cpu torchvision==0.28.0+cpu
+#   .venv/bin/pip install -r requirements-dev.txt
+#
+# The PyTorch CPU index is scoped to torch/torchvision rather than passed as an
+# --extra-index-url alongside PyPI. With two indexes in play pip may resolve a
+# name from either, so a package published to the wrong one can shadow the
+# intended source -- the dependency-confusion path T-01-SC exists to close.
+
+# --- Framework (install from https://download.pytorch.org/whl/cpu) ---
+# CPU wheels: no CUDA locally. The GPU pairing lives on the hosted runtimes,
+# where these are preinstalled and asserted rather than installed.
+torch==2.13.0+cpu
+torchvision==0.28.0+cpu
+
+# --- Numerics ---
+# scipy is non-negotiable downstream: the official TinyFace protocol ships as
+# MATLAB .mat files and scipy.io.loadmat is the only reader for them.
+numpy==2.4.4
+scipy==1.18.0
+
+# --- Config ---
+# OmegaConf, not Hydra: Hydra's main decorator and working-directory rewriting
+# fight notebooks, which is where this project's demo artifact lives.
+omegaconf==2.3.1
+
+# --- Model components ---
+# Supplies the margin-loss implementations backing lrfr.models.heads. Hand-
+# implementing margin losses is explicitly out of scope for this project.
+pytorch-metric-learning==2.9.0
+
+# --- Artifacts / durability ---
+safetensors==0.8.0
+huggingface-hub==1.27.0
+
+# --- Test + hygiene tooling ---
+# nbstripout strips notebook OUTPUTS, which can embed rendered face crops.
+# .gitignore cannot see inside a tracked .ipynb, so this closes that gap (D-03).
+pytest==9.1.1
+pre-commit==4.6.1
+nbstripout==0.9.1
