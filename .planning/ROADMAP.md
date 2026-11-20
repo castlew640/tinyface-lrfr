@@ -42,7 +42,7 @@ Decimal phases appear between their surrounding integers in numeric order.
   4. A checkpoint write interrupted before completion leaves the previous checkpoint intact and loadable — no truncated file can destroy a run.
   5. A notebook staged with populated cell outputs commits with outputs stripped, and every pipeline step in it is a call into the importable package rather than inline logic.
 
-**Plans**: 3/4 plans executed
+**Plans**: 4/4 plans executed
 
 Plans:
 **Wave 1**
@@ -52,7 +52,7 @@ Plans:
 **Wave 2** *(blocked on Wave 1 completion)*
 
 - [x] 01-02-PLAN.md — Kill-and-resume proof against a structurally representative stub, plus torn-write atomicity
-- [ ] 01-03-PLAN.md — Pinned notebook manifest, imagery containment, output-stripping hook, and the thin-client bootstrap notebook
+- [x] 01-03-PLAN.md — Pinned notebook manifest, imagery containment, output-stripping hook, and the thin-client bootstrap notebook
 - [x] 01-04-PLAN.md — Private HuggingFace Hub mirror behind the one-way artifact-kind egress allowlist
 
 ### Phase 2: Data Acquisition & Preparation
