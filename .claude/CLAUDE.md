@@ -47,7 +47,7 @@ If the accuracy number is not reproducible or not honestly reported, the project
 | **onnxruntime-gpu** | 1.28.0 | GPU backend for insightface | Only if you use insightface for bulk alignment; CPU ONNX is fine at TinyFace's image sizes and avoids a CUDA-version headache. Prefer plain `onnxruntime` first. |
 | **minchul/cvlface_DFA_mobilenet** | HF, ungated | Learned differentiable face aligner | **The better alignment answer for tiny faces.** Trained jointly with recognition rather than as a generic landmark detector, so it degrades gracefully instead of hard-failing where MTCNN returns nothing. Use as primary; keep RetinaFace as cross-check. |
 | **facenet-pytorch** | 2.6.0 | MTCNN | Use **only** if you need to reproduce the exact published `aligned_pad_0.1_pad_high` preprocessing. Repo is alive (pushed 2025-09-16) but PyPI release is from 2024-04-29. Its MTCNN is the pragmatic pure-PyTorch one. |
-| **safetensors** | 0.8.0 (preinstalled) | Checkpoint format | All CVLface weights are `.safetensors`. Also use it for **your own** checkpoints — it memory-maps, so resume-from-Drive is fast and it cannot execute pickle payloads. |
+| **safetensors** | 0.8.0 (preinstalled) | Checkpoint format | All CVLface weights are `.safetensors`. Also use it for **your own** checkpoints — it memory-maps, so resume is fast and it cannot execute pickle payloads. |
 | **timm** | 1.0.28 | Optimizers, schedulers, EMA, layer-decay | Only if you fine-tune. `timm.optim` + `timm.scheduler` save you writing a warmup-cosine loop by hand — which is explicitly out of scope per PROJECT.md. |
 | **Pillow-SIMD / opencv** | preinstalled | Image decode | TinyFace decode is the actual bottleneck (161K tiny JPEGs), not the GPU. Use `num_workers=2` on Colab (not 8 — Colab free tier gives ~2 vCPU). |
 | **tqdm** | preinstalled | Progress bars | Essential for judging whether a job will finish before the 12h wall. |
@@ -56,10 +56,10 @@ If the accuracy number is not reproducible or not honestly reported, the project
 
 | Tool | Purpose | Notes |
 |------|---------|-------|
-| **Google Drive mount** (`google.colab.drive`) | Persistent checkpoint/feature storage | The mandatory backbone of checkpoint/resume. Mount at `/content/drive`. **Write checkpoints to a local path then `shutil.copy` to Drive** — writing large files directly to the FUSE mount is slow and is a known source of spurious "Drive quota exceeded" errors (colabtools #1607). |
-| **Kaggle Datasets** (private) | Persistent storage on Kaggle | Kaggle's equivalent of Drive. Upload the aligned TinyFace crops once as a private dataset; every subsequent session mounts it read-only at `/kaggle/input` with no re-download. This is the single biggest wall-clock saving on Kaggle. |
-| **Weights & Biases** | Experiment tracking | **Recommended.** See [Experiment Tracking](#experiment-tracking-under-preemption). |
-| **Plain CSV / JSONL log** | Belt-and-braces tracking | Append one line per step to a file on Drive. Costs nothing, survives everything, and is what you will actually paste into the notebook writeup. Run alongside W&B. |
+| **Private HuggingFace Hub repo** (`lrfr/mirror.py`) | Persistent checkpoint/embedding/results storage | **The project's durability layer (decided: D-01/D-02).** Artifacts are written locally and atomically by `lrfr.storage.LocalStore`, then mirrored to a private Hub repo by `HFHubStore` — identical on Colab and Kaggle. Enable with `storage.mirror_enabled=true`, `storage.hub_repo_id=<user>/<repo>`, and an `HF_TOKEN` notebook secret. Only `checkpoint`/`embeddings`/`results`/`manifest` kinds can egress; face imagery never leaves the machine. **Do not add a Google Drive checkpoint path:** Drive was rejected for FUSE mid-write truncation and because Kaggle cannot mount it. (Drive remains fine for *downloading* TinyFace — see Dataset Acquisition.) |
+| **Kaggle Datasets** (private) | Read-only data source on Kaggle | Upload the aligned TinyFace crops once as a private dataset; every subsequent session mounts it read-only at `/kaggle/input` with no re-download. This is the single biggest wall-clock saving on Kaggle. A data *source* only, not a checkpoint sink — every save is a new dataset version. |
+| **Plain JSONL run log** (`lrfr/train/runlog.py`) | Ground-truth tracking | `runs/<run_id>/log.jsonl`, flushed and fsynced every append. Costs nothing, survives preemption, and is what gets plotted in the notebook. The default. |
+| **Weights & Biases** | Optional extra sink | Opt-in only — never imported at module scope, never required. See [Experiment Tracking](#experiment-tracking-under-preemption). |
 | **`pip freeze > requirements.lock`** | Reproducibility | PROJECT.md makes reproducibility a pass/fail criterion. Capture the *resolved* environment at the start of every session, commit it, and diff it — Colab silently upgrades packages under you. |
 
 ## Installation
@@ -110,7 +110,7 @@ If the accuracy number is not reproducible or not honestly reported, the project
 
 - **Score matrix size.** ~3.7K probes × ~157K gallery = ~588M float32 ≈ **2.3 GB**. It fits in Colab's ~12.7 GB RAM but leaves little headroom next to a 161K×512 feature bank. **Chunk the probe axis** (e.g. 512 probes at a time) and keep only per-chunk rank statistics.
 - **Port, don't clone.** `tinyface_helper.py` uses `np.object` and `np.bool`, removed in NumPy ≥ 1.24. On Colab's NumPy 2.x it raises `AttributeError` immediately. Replace with `object` / `bool`. This is a ~5-line fix and porting it yourself is genuinely the best way to *understand* the protocol — which is an explicit project goal.
-- **Extract features once, evaluate many times.** Save the 161K×512 embedding bank (~330 MB fp32, 165 MB fp16) to Drive. Every subsequent metric/ablation is then a seconds-long NumPy job with **no GPU at all**, which completely sidesteps session limits.
+- **Extract features once, evaluate many times.** Save the 161K×512 embedding bank (~330 MB fp32, 165 MB fp16) as an `embeddings` artifact so the Hub mirror carries it across sessions. Every subsequent metric/ablation is then a seconds-long NumPy job with **no GPU at all**, which completely sidesteps session limits.
 
 | Arch | Loss | Pretrain data | TinyFace R1 | R5 |
 |------|------|---------------|-------------|-----|
@@ -142,9 +142,9 @@ If the accuracy number is not reproducible or not honestly reported, the project
 
 | Tool | Survives preemption? | Verdict |
 |------|---------------------|---------|
-| **Weights & Biases** | ✅ **Best** | Streams to a server, so a killed VM loses nothing already sent. `wandb.init(id=RUN_ID, resume="allow")` with a **run ID you derive deterministically and store in your Drive checkpoint** stitches the interrupted run back into one continuous chart. Free tier is generous for personal projects. |
-| **Plain CSV/JSONL on Drive** | ✅ **Best (tie)** | Append-and-flush one line per step. Zero dependencies, zero auth, cannot break, and it is what you will actually plot in the final notebook. **Run this in parallel with W&B** — it is your ground truth if W&B auth ever fails mid-session. |
-| **TensorBoard** | ⚠️ Partial | Event files survive *if* written to Drive, but the frequent small appends over FUSE are slow and the files are easy to corrupt on hard kill. Usable, not ideal. |
+| **Weights & Biases** | ✅ **Best** | Streams to a server, so a killed VM loses nothing already sent. `wandb.init(id=RUN_ID, resume="allow")` with a **run ID you derive deterministically and store in the checkpoint** stitches the interrupted run back into one continuous chart. Free tier is generous for personal projects. |
+| **Plain JSONL run log** (`runs/<run_id>/log.jsonl`) | ✅ **Best (tie)** | Append-and-flush one line per step. Zero dependencies, zero auth, cannot break, and it is what you will actually plot in the final notebook. **Run this in parallel with W&B** — it is your ground truth if W&B auth ever fails mid-session. |
+| **TensorBoard** | ⚠️ Partial | Event files are many small appends that are easy to corrupt on hard kill, and they are not a mirrorable artifact kind. Usable, not ideal. |
 | **MLflow** | ❌ Poor fit | Needs a tracking server or a local `mlruns/` dir; the local-dir mode has the same FUSE-corruption problem as TensorBoard with more moving parts and no upside here. |
 
 ## Alternatives Considered
