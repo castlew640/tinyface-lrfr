@@ -157,7 +157,7 @@ Granularity: **standard (5–8 phases)**. The ordering below is the strongest co
 
 ### Research Flags
 
-Phases likely needing deeper research during planning (`/gsd-plan-phase --research-phase N`):
+Phases likely needing deeper research during planning:
 
 - **Phase 3 (Evaluation harness) — highest priority.** The exact protocol variant (closed-set CMC vs open-set DIR@FAR, distractor handling, flip-fusion convention, exact probe/match counts) must be pinned against the official evaluation code and `.mat` files shipped in the download, not inferred from papers. This is the project's single highest-severity open item and the researchers explicitly disagree on it.
 - **Phase 6 (LoRA adaptation).** PETALface used 8× A5000 for 40 epochs; the scaled-down single-T4 equivalent (LoRA rank, target modules, epochs, subset) has no published recipe and needs a spike before the phase is committed.

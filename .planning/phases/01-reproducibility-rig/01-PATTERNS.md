@@ -278,7 +278,7 @@ Mechanism verdict table (ARCHITECTURE.md lines 184–188) — decided, do not re
 `sys.path` for the project's own package.
 
 ```python
-# --- GSD bootstrap: identical in every notebook ---
+# --- Bootstrap: identical in every notebook ---
 import os, sys, subprocess, pathlib
 
 REPO_URL  = "https://github.com/<user>/lrfr.git"

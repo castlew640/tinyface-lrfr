@@ -139,11 +139,11 @@ Plans:
 
 **Phase 4 is a gate, not a target.** Its criterion is calibration — reproducing a published figure within a stated tolerance — not achieving a performance number. If the reproduced figure falls short, the correct response is to debug preprocessing, not to accept the result. No phase in this roadmap is named or motivated by a target accuracy.
 
-**Research flags** (from `research/SUMMARY.md`, for `/gsd-plan-phase --research-phase N`):
+**Research flags** (from `research/SUMMARY.md`):
 
 - **Phase 3 — highest priority.** The exact protocol variant (closed-set CMC vs open-set DIR@FAR, distractor handling, flip-fusion convention, exact probe/match counts) must be pinned against the official evaluation code and `.mat` files shipped in the download, not inferred from papers. Researchers explicitly disagreed on this point.
 - **Phase 2 — light flag,** contingent on the alignment path. If the pre-aligned release arrives, alignment risk collapses; otherwise research the self-alignment integration path.
-- Phases 1, 4, 5, and 6 follow standard patterns — skip research-phase.
+- Phases 1, 4, 5, and 6 follow standard patterns — no extra research needed.
 
 **Deferred to v2** (tracked in REQUIREMENTS.md, not in this roadmap): LoRA adaptation arm and full-fine-tune control (ADAPT-01..03), extended analysis (XANLY-01..04), and the super-resolution ablation (SR-01..03).
 

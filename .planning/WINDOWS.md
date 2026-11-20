@@ -9,9 +9,8 @@ last_updated: 2026-08-10T19:28:22.951Z
 
 # Broken Windows Ledger
 
-> Cross-phase defect register. With `workflow.windows_enforce` enabled, `/gsd-ship` blocks while `open_count > 0`.
-> Waive with `gsd-tools windows waive <id> "<reason>"` (reason required).
-> Mark fixed with `gsd-tools windows fixed <id>`.
+> Cross-phase defect register: known stubs and defects that must be fixed or explicitly waived (with a reason) before results are reported.
+> Update rows and the front-matter counts by hand.
 
 | id | phase | kind | file | line | description | status | reason | recorded_at | resolved_at |
 |----|-------|------|------|------|-------------|--------|--------|-------------|-------------|

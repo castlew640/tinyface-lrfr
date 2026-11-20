@@ -1,5 +1,3 @@
-<!-- GSD:project-start source:PROJECT.md -->
-
 ## Project
 
 **Low-Resolution Face Recognition (TinyFace)**
@@ -20,10 +18,6 @@ If the accuracy number is not reproducible or not honestly reported, the project
 - **Data licensing**: TinyFace and QMUL-SurvFace are released under research-only licenses with no-redistribution conditions. This restricts publishing sample images or derived weights publicly — relevant because this is intended as a portfolio artifact.
 - **Implementation depth**: Established libraries and pretrained backbones for the heavy lifting; effort concentrated on adaptation, tuning, evaluation, and explanation.
 - **Reproducibility**: Results must be reproducible — fixed seeds, pinned dependencies, documented protocol adherence. An unreproducible high score is a project failure.
-
-<!-- GSD:project-end -->
-
-<!-- GSD:stack-start source:research/STACK.md -->
 
 ## Technology Stack
 
@@ -222,49 +216,3 @@ If the accuracy number is not reproducible or not honestly reported, the project
 - TinyFace split sizes (2,570 train / 2,569 test; 7,804 train images; 153,428 distractors) — corroborated by the path/label logic in `tinyface_helper.py`.
 - Colab free-tier limits (T4 16 GB, ~12 h session, ~90 min idle). Google explicitly does not publish these and states they vary — treat as indicative.
 - W&B preemption/resume patterns; Google Drive quota workarounds.
-
-<!-- GSD:stack-end -->
-
-<!-- GSD:conventions-start source:CONVENTIONS.md -->
-
-## Conventions
-
-Conventions not yet established. Will populate as patterns emerge during development.
-<!-- GSD:conventions-end -->
-
-<!-- GSD:architecture-start source:ARCHITECTURE.md -->
-
-## Architecture
-
-Architecture not yet mapped. Follow existing patterns found in the codebase.
-<!-- GSD:architecture-end -->
-
-<!-- GSD:skills-start source:skills/ -->
-
-## Project Skills
-
-No project skills found. Add skills to any of: `.claude/skills/`, `.agents/skills/`, `.cursor/skills/`, `.github/skills/`, or `.codex/skills/` with a `SKILL.md` index file.
-<!-- GSD:skills-end -->
-
-<!-- GSD:workflow-start source:GSD defaults -->
-
-## GSD Workflow Enforcement
-
-Before using Edit, Write, or other file-changing tools, start work through a GSD command so planning artifacts and execution context stay in sync.
-
-Use these entry points:
-
-- `/gsd-quick` for small fixes, doc updates, and ad-hoc tasks
-- `/gsd-debug` for investigation and bug fixing
-- `/gsd-execute-phase` for planned phase work
-
-Do not make direct repo edits outside a GSD workflow unless the user explicitly asks to bypass it.
-<!-- GSD:workflow-end -->
-
-<!-- GSD:profile-start -->
-
-## Developer Profile
-
-> Profile not yet configured. Run `/gsd-profile-user` to generate your developer profile.
-> This section is managed by `generate-claude-profile` -- do not edit manually.
-<!-- GSD:profile-end -->

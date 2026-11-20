@@ -192,7 +192,7 @@ Use `%pip install -r requirements.lock.txt` for *third-party* dependencies (`%pi
 **The one bootstrap cell** (identical in every notebook; the only duplicated code in the project):
 
 ```python
-# --- GSD bootstrap: identical in every notebook ---
+# --- Bootstrap: identical in every notebook ---
 import os, sys, subprocess, pathlib
 
 REPO_URL  = "https://github.com/<user>/lrfr.git"
