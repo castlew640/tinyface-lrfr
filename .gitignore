@@ -17,12 +17,32 @@ runs/
 
 # Artifact extensions — checkpoints, embedding banks, archives, imagery
 *.pt
+*.pth
+*.ckpt
+*.safetensors
+*.bin
+*.onnx
 *.npy
 *.npz
+*.h5
+*.parquet
 *.zip
+*.tar
+*.tar.gz
+*.tgz
+*.7z
 *.png
 *.jpg
 *.jpeg
+*.bmp
+*.gif
+*.webp
+*.tif
+*.tiff
+
+# The TinyFace protocol ships as MATLAB .mat files inside the licensed
+# download; they belong under data/, never in git.
+*.mat
 
 # --- Environments ---
 .venv/
@@ -45,3 +65,4 @@ dist/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+.pre-commit-cache/

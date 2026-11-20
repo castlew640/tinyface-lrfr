@@ -1,0 +1,63 @@
+# Notebook install manifest for hosted runtimes (Colab / Kaggle).
+#
+# SCOPE: this is what notebooks/00_setup.ipynb installs on a hosted session.
+# It is a distinct artifact from requirements-dev.txt, which builds the LOCAL
+# test environment (and installs torch, which this file must never do).
+#
+# INSTALLED WITH DEPENDENCY RESOLUTION DISABLED (pip --no-deps). That is the
+# mechanism that keeps the preinstalled torch build safe: pytorch-metric-learning
+# declares an unpinned torch requirement, so a resolver left enabled could pull
+# a replacement framework with no line in this file for anyone to grep for.
+#
+# Because resolution is off, this manifest must be CLOSED: every distribution
+# the four direct requirements (omegaconf, pytorch-metric-learning, safetensors,
+# huggingface-hub) reach is pinned below, except what the two header blocks
+# account for. scripts/04_check_lockfile.py proves that offline -- run it after
+# any change here.
+#
+# Pins are the versions resolved into the dev venv (requirements-dev.txt). The
+# default is to PIN, even for distributions the host probably already has: an
+# unnecessary pin costs seconds, a missing one is an ImportError on a live
+# session where nothing in this repository can catch it.
+#
+# Both blocks below are parsed by scripts/04_check_lockfile.py: entries are
+# `#   - <name>  <spec or citation>` lines; other comment lines are prose.
+#
+# [preinstalled, asserted by lrfr.env, never installed here]
+#   - torch        ==2.10.0
+#   - torchvision  ==0.25.0
+#   - numpy        ==2.*
+#   - scipy        >=1.18
+#
+# [provided by the hosted runtime image]
+#   Entries (`- <name>  STACK.md:<line>`) must cite a STACK.md line stating
+#   the distribution is preinstalled; an uncited entry fails the closure check.
+#   (none -- everything reachable is pinned)
+#
+
+# --- Direct requirements ---
+huggingface-hub==1.27.0
+omegaconf==2.3.1
+pytorch-metric-learning==2.9.0
+safetensors==0.8.0
+
+# --- Transitive closure (excluding anything reached only through the quartet) ---
+antlr4-python3-runtime==4.9.3
+anyio==4.14.2
+certifi==2026.7.22
+click==8.4.2
+filelock==3.29.0
+fsspec==2026.4.0
+h11==0.16.0
+hf-xet==1.6.0
+httpcore==1.0.9
+httpx==0.28.1
+idna==3.18
+joblib==1.5.3
+narwhals==2.24.0
+packaging==26.3
+pyyaml==6.0.3
+scikit-learn==1.9.0
+threadpoolctl==3.6.0
+tqdm==4.70.0
+typing-extensions==4.15.0

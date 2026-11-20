@@ -1,0 +1,31 @@
+# Commit-time containment for licensed face imagery (D-03).
+#
+# .gitignore works on FILES. It cannot see inside a tracked .ipynb, and a
+# notebook's output cells can carry rendered face crops as base64 image data.
+# nbstripout is therefore the second control, and the only one that sees them:
+# it strips outputs and execution counts from every staged notebook.
+#
+# When the hook strips a notebook the commit is REFUSED with the file rewritten
+# in the working tree; re-stage it and commit again. Refusal is the point --
+# the outputs never reach a commit.
+#
+# Install once per clone (a declared-but-uninstalled hook protects nothing):
+#   .venv/bin/pre-commit install
+#
+# A hosted session that commits without the hook installed is not covered by
+# this file. scripts/03_check_notebook_hygiene.py checks the committed blob
+# itself and is the backstop for that case.
+
+repos:
+  - repo: https://github.com/kynan/nbstripout
+    rev: 0.9.1  # matches the nbstripout pin in requirements-dev.txt
+    hooks:
+      - id: nbstripout
+
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      # Catches a stray array, archive, or checkpoint whose extension slipped
+      # past .gitignore.
+      - id: check-added-large-files
+        args: ["--maxkb=500"]
