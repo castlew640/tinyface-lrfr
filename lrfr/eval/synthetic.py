@@ -50,11 +50,15 @@ def make_synthetic(
     n_train_identities: int = 2570,
 ) -> SyntheticProtocol:
     rng = np.random.default_rng(seed)
-    ids = np.arange(1, counts.identities + 1)
-    n_probe = _split(counts.probe, counts.identities, rng)
-    n_match = _split(counts.match, counts.identities, rng)
+    n_ids = counts.identities + counts.gallery_only_identities
+    ids = np.arange(1, n_ids + 1)
+    # The last gallery_only_identities ids get gallery images but no probe.
+    n_probe = np.concatenate(
+        [_split(counts.probe, counts.identities, rng), np.zeros(counts.gallery_only_identities, int)]
+    )
+    n_match = _split(counts.match, n_ids, rng)
 
-    centres = rng.standard_normal((counts.identities, dim)).astype(np.float32)
+    centres = rng.standard_normal((n_ids, dim)).astype(np.float32)
     centres /= np.linalg.norm(centres, axis=1, keepdims=True)
 
     probe_keys, match_keys, rows = [], [], []
@@ -80,7 +84,7 @@ def make_synthetic(
     emb /= np.linalg.norm(emb, axis=1, keepdims=True)
 
     lists = RoleLists(probe=tuple(probe_keys), match=tuple(match_keys), distractor=tuple(distractor_keys))
-    first_train = counts.identities + 1
+    first_train = n_ids + 1
     return SyntheticProtocol(
         bank_keys=lists.keys(),
         lists=lists,

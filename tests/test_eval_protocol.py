@@ -96,13 +96,23 @@ def test_unmated_probe_aborts_even_when_counts_are_adjusted_to_match(small):
         _build(small, lists=lists, expected=expected)
 
 
-def test_gallery_identity_without_probe_aborts(small):
+def test_gallery_only_identities_must_match_the_declared_count(small):
+    """Real TinyFace has 6 gallery identities with no probe; the count is exact."""
     victim = parse_label(small.lists.probe[0])
     kept = tuple(k for k in small.lists.probe if parse_label(k) != victim)
     lists = dataclasses.replace(small.lists, probe=kept)
     expected = dataclasses.replace(small.counts, probe=len(kept), identities=small.counts.identities - 1)
-    with pytest.raises(ProtocolError, match="no probe"):
+    with pytest.raises(ProtocolError, match="no probe, expected 0"):
         _build(small, lists=lists, expected=expected)
+    proto = _build(small, lists=lists, expected=dataclasses.replace(expected, gallery_only_identities=1))
+    assert victim in proto.gallery_labels and victim not in proto.probe_labels
+
+
+def test_synthetic_full_shape_has_the_real_gallery_only_identities():
+    syn = make_synthetic(TINYFACE_EXPECTED, dim=4, seed=0)
+    proto = _build(syn)
+    probe_ids, match_ids = set(proto.probe_labels.tolist()), set(proto.gallery_labels[: proto.n_match].tolist())
+    assert len(probe_ids) == 2563 and len(match_ids - probe_ids) == 6
 
 
 def test_wrong_identity_count_aborts(small):
@@ -163,11 +173,14 @@ def _write_tree(root, probe, match, distractor):
     return ts
 
 
-def _write_mat(path, field, names):
+def _write_mat(path, field, names, id_field=None, ids=None):
+    """A protocol .mat in the real layout: an (N,1) cell of names + (N,1) uint16 ids."""
     cell = np.empty((len(names), 1), dtype=object)
     for i, n in enumerate(names):
         cell[i, 0] = np.array([n])
-    scipy.io.savemat(str(path), {field: cell})
+    id_field = id_field or field.replace("_set", "_ids")
+    ids = [parse_label(n) for n in names] if ids is None else ids
+    scipy.io.savemat(str(path), {field: cell, id_field: np.array(ids, dtype=np.uint16).reshape(-1, 1)})
 
 
 def test_load_tinyface_lists_cross_checks_mat(tmp_path):
@@ -186,6 +199,10 @@ def test_load_tinyface_lists_cross_checks_mat(tmp_path):
 
     _write_mat(ts / "gallery_match_img_ID_pairs.mat", "gallery_set", match[:1])
     with pytest.raises(ProtocolError, match="disagree"):
+        load_tinyface_lists(ts)
+
+    _write_mat(ts / "gallery_match_img_ID_pairs.mat", "gallery_set", match, ids=[1, 1])
+    with pytest.raises(ProtocolError, match="parsed label differs"):
         load_tinyface_lists(ts)
 
 

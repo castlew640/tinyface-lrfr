@@ -128,12 +128,16 @@ def inspect_protocol(tinyface_root: Path) -> dict[str, Any]:
         "match": len(lists.match),
         "distractor": len(lists.distractor),
         "identities": len({parse_label(k) for k in lists.probe}),
+        "gallery_only_identities": len(
+            {parse_label(k) for k in lists.match} - {parse_label(k) for k in lists.probe}
+        ),
     }
     expected = {
         "probe": TINYFACE_EXPECTED.probe,
         "match": TINYFACE_EXPECTED.match,
         "distractor": TINYFACE_EXPECTED.distractor,
         "identities": TINYFACE_EXPECTED.identities,
+        "gallery_only_identities": TINYFACE_EXPECTED.gallery_only_identities,
     }
     report["differs_from_expected"] = {
         k: {"on_disk": report["dirs"][k], "expected": v}

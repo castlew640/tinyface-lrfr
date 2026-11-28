@@ -8,6 +8,19 @@
 
 This was resolved against the reference evaluator `AdaFace/validation_lq/tinyface_helper.py` (`TinyFaceTest` + `DIR_FAR` with the default `FARs=[1.0]`), read in full on 2026-11-28. It is closed-set CMC over a gallery that is open-set in composition. It still has to be confirmed against the evaluation code inside `tinyface.zip` when Phase 2 opens it.
 
+## Confirmed against the dataset's own evaluation code (2026-11-28)
+
+The archive ships `Face_Identification_Evaluation/test_face_identification.m` and `compute_AP.m`, read from the Colab report. They agree with the sentence above:
+
+- **Gallery:** `[gallery_feature_map; distractor_feature_map]`, with distractors labelled `-100`. Same as ours.
+- **Scoring:** `pdist2(..., 'euclidean')`, sorted ascending, single query per probe. On L2-normalised features, ‖a−b‖² = 2 − 2a·b, so the Euclidean ranking equals our inner-product ranking. This holds only because the runner refuses non-unit embeddings; on raw features the two would differ.
+- **Denominator:** `CMC = mean(CMC)` over **every** probe, with no mated-probe filter. That is our denominator too. (The AdaFace port's silent exclusion never triggers on TinyFace, since every probe is mated.)
+- **Reported metrics:** mAP plus Rank-1/5/10/20. Our `DEFAULT_RANKS` are exactly those ranks. mAP is not computed yet; it stays under v2 XANLY-03, though the official script makes it a natural companion figure.
+- **Ties:** MATLAB `sort` is stable, so tied scores keep gallery order (matches first). That is neither our optimistic nor our pessimistic rule. It is immaterial on continuous scores, and `n_tie_affected` reports whether it ever matters.
+- **The readme is wrong about identities.** It says probes come from "2,569 test IDs". The files contain 2,563 probe identities plus 6 gallery-only identities.
+
+EVAL-04 is therefore **resolved against the official code**, not only the AdaFace port.
+
 ## Findings from reading the reference code
 
 1. **Open-set DIR@FAR cannot be computed on TinyFace with the reference code.** Its thresholds come from *non-mate probes*, and every TinyFace probe has a mate, so `FARs < 1.0` fails the code's own assertion. `PITFALLS.md` suggests reporting DIR@FAR=1% as extra analysis. That would need a self-defined open-set protocol, and it is not a reference number. Tested in `test_reference_open_set_is_not_computable_on_an_all_mated_protocol`.
@@ -38,7 +51,7 @@ The demo is `scripts/05_eval_synthetic_demo.py --runs-root <dir>`. It runs end t
 
 ## Open (closes with real data)
 
-- **`TINYFACE_EXPECTED` is provisional** (3728 / 4443 / 153428 / 2569, from the literature and the reference code). Phase 2 prints the counts read from the files (DATA-02). If they differ, the constant changes in a reviewed commit that cites them.
+- ~~`TINYFACE_EXPECTED` is provisional~~ **Confirmed from the files on 2026-11-28:** 3,728 probes, 4,443 gallery matches, and 153,428 distractors, as the literature says. The identity count differs: **2,563 probe identities plus 6 gallery-only identities**, where the literature's 2,569 is the gallery figure. The harness had asserted `probe_ids == match_ids`, and that assertion was wrong; it now asserts the gallery-only count exactly. The `.mat` `*_ids` columns are cross-checked against the filename labels as well.
 - **Commit the val mini-protocol once** from the real `Training_Set` listing: `make_val_protocol` → `write_val_protocol(…, "protocols/tinyface_val.json")`. Defaults are 500 identities and 20,000 distractors, seed 1337. It holds filenames only, so it is safe to commit. Its `val_identities` must be excluded from any v2 training.
 - **Budget log location.** `TestBudget` enforces the count, but it is only meaningful if the log persists across sessions. In Phase 4, the notebook pulls the Hub-mirrored log before the first test run and pushes it after each one.
 - **The `.mat` layout is assumed** to be the reference's `p[0].item()` cell-array form. `load_tinyface_lists` raises if a variable is missing, but it has not seen a real file yet.

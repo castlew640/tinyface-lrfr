@@ -22,24 +22,24 @@ Requirements for initial release. Each maps to roadmap phases.
 ### Data Acquisition & Preparation
 
 - [ ] **DATA-01**: TinyFace archive is downloaded to persistent storage and verified by recorded SHA256 before use
-- [ ] **DATA-02**: Official protocol `.mat` files load successfully and their authoritative counts are read from the files themselves rather than assumed from literature
-- [ ] **DATA-03**: A manifest table records path, split, identity label, and protocol role for every image
-- [ ] **DATA-04**: Images are decoded once into a cached array at native resolution, so interpolation choice remains an experimental variable rather than being baked into the cache
+- [x] **DATA-02**: Official protocol `.mat` files load successfully and their authoritative counts are read from the files themselves rather than assumed from literature
+- [x] **DATA-03**: A manifest table records path, split, identity label, and protocol role for every image
+- [x] **DATA-04**: Images are decoded once into a cached array at native resolution, so interpolation choice remains an experimental variable rather than being baked into the cache
 - [ ] **DATA-05**: Alignment never silently drops an image — failures fall back to centre-crop so protocol composition is preserved, and the per-image failure rate is logged and reported
 - [ ] **DATA-06**: A visual audit grid of sample aligned crops is inspected before any accuracy number is trusted
-- [ ] **DATA-07**: Extraction avoids basename collisions between training and testing sets, verified by asserting key uniqueness against total image count
+- [x] **DATA-07**: Extraction avoids basename collisions between training and testing sets, verified by asserting key uniqueness against total image count
 
 ### Evaluation Harness
 
 - [x] **EVAL-01**: The gallery is constructed as the official match set unioned with the full distractor set; its exact shape is asserted and printed alongside every accuracy figure
 - [x] **EVAL-02**: Probe/mate counts are asserted, not merely printed, so broken gallery construction cannot silently shrink the denominator and inflate accuracy
 - [x] **EVAL-03**: Train and test identity sets are asserted disjoint
-- [ ] **EVAL-04**: The operative metric definition (closed-set CMC vs open-set DIR@FAR, and distractor handling) is resolved against the official evaluation code shipped with the dataset and written down in one unambiguous sentence
+- [x] **EVAL-04**: The operative metric definition (closed-set CMC vs open-set DIR@FAR, and distractor handling) is resolved against the official evaluation code shipped with the dataset and written down in one unambiguous sentence
 - [x] **EVAL-05**: Rank computation uses a counting reduction rather than a full sort, chunked over probes, keeping peak memory well below free-tier limits
 - [x] **EVAL-06**: The full similarity score matrix and per-probe top-K results are retained so downstream analyses never require re-running extraction
 - [x] **EVAL-07**: Rank-1, Rank-5, Rank-10, and Rank-20 are computed together and validated against hand-computed cases
 - [x] **EVAL-08**: The evaluation module never imports from the training module, enforced by a test, so any checkpoint including an off-the-shelf one can be scored
-- [ ] **EVAL-09**: A validation mini-protocol carved from training identities exists for all model selection, generated once and committed
+- [x] **EVAL-09**: A validation mini-protocol carved from training identities exists for all model selection, generated once and committed
 - [x] **EVAL-10**: Test-protocol runs are counted against a declared budget in an append-only log that is published in the final writeup
 
 ### Baseline & Calibration
@@ -130,22 +130,22 @@ Which phases cover which requirements. Updated during roadmap creation.
 | INFRA-07 | Phase 1 | Complete |
 | INFRA-08 | Phase 1 | Complete |
 | INFRA-09 | Phase 3 | Complete |
-| DATA-01 | Phase 2 | Pending |
-| DATA-02 | Phase 2 | Pending |
-| DATA-03 | Phase 2 | Pending |
-| DATA-04 | Phase 2 | Pending |
+| DATA-01 | Phase 2 | sha recorded + cross-host match; auto re-verified next session |
+| DATA-02 | Phase 2 | Complete |
+| DATA-03 | Phase 2 | Complete |
+| DATA-04 | Phase 2 | Complete |
 | DATA-05 | Phase 2 | Pending |
 | DATA-06 | Phase 2 | Pending |
-| DATA-07 | Phase 2 | Pending |
+| DATA-07 | Phase 2 | Complete |
 | EVAL-01 | Phase 3 | Complete |
 | EVAL-02 | Phase 3 | Complete |
 | EVAL-03 | Phase 3 | Complete |
-| EVAL-04 | Phase 3 | Resolved vs reference code; confirm vs zip's code in Phase 2 |
+| EVAL-04 | Phase 3 | Complete (confirmed vs official MATLAB code) |
 | EVAL-05 | Phase 3 | Complete |
 | EVAL-06 | Phase 3 | Complete |
 | EVAL-07 | Phase 3 | Complete |
 | EVAL-08 | Phase 3 | Complete |
-| EVAL-09 | Phase 3 | Generator done; committed file needs real data |
+| EVAL-09 | Phase 3 | Complete (protocols/tinyface_val.json) |
 | EVAL-10 | Phase 3 | Complete |
 | BASE-01 | Phase 4 | Pending |
 | BASE-02 | Phase 4 | Pending |

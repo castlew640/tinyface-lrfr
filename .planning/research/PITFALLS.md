@@ -131,6 +131,8 @@ assert n_mate == 3728, f"expected 3728 mated probes, got {n_mate}"
 
 Additionally assert the identity sets match: `set(labels_probe) == set(labels_match)` and `len(set(labels_probe)) == 2569`.
 
+> **Correction (2026-11-28, read from the real files):** the identity sets do *not* match. 2,563 identities have probes; Gallery_Match has those plus 6 gallery-only identities (2,569 total). The invariant that matters is `set(labels_probe) ⊆ set(labels_match)` (every probe mated), with the gallery-only count asserted exactly. See `lrfr/eval/protocol.py:TINYFACE_EXPECTED`.
+
 **Warning signs:**
 - "non mate probes" prints anything other than 0.
 - Number of unique probe identities is not 2,569.

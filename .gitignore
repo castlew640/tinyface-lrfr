@@ -71,3 +71,6 @@ dist/
 .mypy_cache/
 .ruff_cache/
 .pre-commit-cache/
+
+# Windows "downloaded from the internet" sidecars created when copying into WSL.
+*:Zone.Identifier

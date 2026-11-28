@@ -37,6 +37,12 @@ FINDINGS FROM READING THE REFERENCE, recorded because each one is a trap:
   impossible, and stem uniqueness is still asserted so a collision the reference
   WOULD hit is surfaced instead of quietly diverging from it.
 
+* NOT every gallery identity has a probe. Read from the real files: 2,563
+  identities have probes, and 6 more appear only in Gallery_Match. The
+  literature's "2,569 test identities" is the gallery figure. Gallery-only
+  identities are never queried, so they act as extra non-mates. Their count
+  is asserted exactly (``gallery_only_identities``), not merely tolerated.
+
 Checks raise :class:`ProtocolError`, never ``assert``: ``python -O`` strips
 asserts, and these are the checks that keep the headline number honest.
 """
@@ -85,23 +91,34 @@ class ProtocolError(RuntimeError):
 
 @dataclass(frozen=True)
 class ProtocolCounts:
-    """Exact sizes a protocol must have. Asserted, never merely printed."""
+    """Exact sizes a protocol must have. Asserted, never merely printed.
+
+    ``identities`` counts identities that have at least one probe; every one
+    of them must have a gallery mate. ``gallery_only_identities`` counts
+    labelled gallery identities with NO probe. They are never queried, so they
+    act as extra non-mates; they can only make the task harder.
+    """
 
     probe: int
     match: int
     distractor: int
     identities: int
+    gallery_only_identities: int = 0
 
     @property
     def gallery(self) -> int:
         return self.match + self.distractor
 
 
-#: Literature and reference-code sizes of the official TinyFace test protocol.
-#: PROVISIONAL until Phase 2 reads the counts out of the downloaded files
-#: (DATA-02). If those disagree, this constant changes in a reviewed commit that
-#: cites the printed counts; it is never relaxed to make a run pass.
-TINYFACE_EXPECTED = ProtocolCounts(probe=3728, match=4443, distractor=153428, identities=2569)
+#: Sizes of the official TinyFace test protocol, READ FROM THE FILES on Colab
+#: on 2026-11-28 (DATA-02): ``inspect_protocol`` on the extracted archive, where
+#: the directories and both ``.mat`` files agreed. The literature's "2,569 test
+#: identities" is the GALLERY identity count: 2,563 identities have probes and
+#: 6 more appear only in Gallery_Match. Any change here is a reviewed commit
+#: that cites newly printed counts; it is never relaxed to make a run pass.
+TINYFACE_EXPECTED = ProtocolCounts(
+    probe=3728, match=4443, distractor=153428, identities=2563, gallery_only_identities=6
+)
 
 
 def parse_label(filename: str) -> int:
@@ -284,13 +301,15 @@ def build_protocol(
         f"{len(unmated)} probe identities have no gallery mate (e.g. {sorted(unmated)[:5]}): "
         "gallery or label construction is broken",
     )
+    gallery_only = match_ids - probe_ids
     _require(
-        probe_ids == match_ids,
-        f"{len(match_ids - probe_ids)} gallery-match identities have no probe",
+        len(gallery_only) == expected.gallery_only_identities,
+        f"{len(gallery_only)} gallery-match identities have no probe, expected "
+        f"{expected.gallery_only_identities} (e.g. {sorted(gallery_only)[:5]})",
     )
     _require(
         len(probe_ids) == expected.identities,
-        f"test identity count {len(probe_ids)} != expected {expected.identities}",
+        f"probe identity count {len(probe_ids)} != expected {expected.identities}",
     )
 
     if train_identities is not None:
@@ -324,14 +343,30 @@ def _list_images(directory: Path) -> tuple[str, ...]:
     return tuple(sorted(found))
 
 
-def _mat_names(mat_path: Path, field: str) -> set[str]:
-    """Filenames from a protocol ``.mat`` cell array, read as the reference does."""
+def _mat_pairs(mat_path: Path, field: str, id_field: str) -> dict[str, int]:
+    """``{filename: id}`` from a protocol ``.mat`` file.
+
+    Names are read as the reference does (``row[0].item()``). The ``*_ids``
+    column is an independent label source, and every filename's parsed label
+    must equal it.
+    """
     import scipy.io
 
     _require(mat_path.is_file(), f"missing protocol file: {mat_path}")
     mat = scipy.io.loadmat(str(mat_path))
-    _require(field in mat, f"{mat_path.name} has no {field!r} variable (has {sorted(mat)})")
-    return {os.path.basename(str(row[0].item())) for row in mat[field]}
+    for name in (field, id_field):
+        _require(name in mat, f"{mat_path.name} has no {name!r} variable (has {sorted(mat)})")
+    names = [os.path.basename(str(row[0].item())) for row in mat[field]]
+    ids = [int(v) for v in np.asarray(mat[id_field]).reshape(-1)]
+    _require(len(names) == len(ids), f"{mat_path.name}: {len(names)} names but {len(ids)} ids")
+    _require(len(set(names)) == len(names), f"{mat_path.name} lists a filename twice")
+    wrong = [(n, i) for n, i in zip(names, ids) if parse_label(n) != i]
+    _require(
+        not wrong,
+        f"{mat_path.name}: {len(wrong)} filenames whose parsed label differs from "
+        f"{id_field} (e.g. {wrong[:3]})",
+    )
+    return dict(zip(names, ids))
 
 
 def load_tinyface_lists(testing_set: Path, *, check_mat: bool = True) -> RoleLists:
@@ -339,9 +374,10 @@ def load_tinyface_lists(testing_set: Path, *, check_mat: bool = True) -> RoleLis
 
     The directory listing is the source, as in the reference. With
     ``check_mat`` (the default), the probe and match listings must equal the
-    names in ``probe_img_ID_pairs.mat`` and ``gallery_match_img_ID_pairs.mat``.
-    The two sources are independent, so their agreement is evidence that
-    neither has lost a file.
+    names in ``probe_img_ID_pairs.mat`` and ``gallery_match_img_ID_pairs.mat``,
+    and each filename's parsed label must equal the file's ``*_ids`` entry.
+    The sources are independent, so their agreement is evidence that neither
+    has lost a file or mislabelled one.
     """
     testing_set = Path(testing_set)
     listed = {
@@ -359,11 +395,11 @@ def load_tinyface_lists(testing_set: Path, *, check_mat: bool = True) -> RoleLis
         }
     )
     if check_mat:
-        for role, mat_file, field in (
-            (ROLE_PROBE, "probe_img_ID_pairs.mat", "probe_set"),
-            (ROLE_MATCH, "gallery_match_img_ID_pairs.mat", "gallery_set"),
+        for role, mat_file, field, id_field in (
+            (ROLE_PROBE, "probe_img_ID_pairs.mat", "probe_set", "probe_ids"),
+            (ROLE_MATCH, "gallery_match_img_ID_pairs.mat", "gallery_set", "gallery_ids"),
         ):
-            names = _mat_names(testing_set / mat_file, field)
+            names = set(_mat_pairs(testing_set / mat_file, field, id_field))
             listed_names = set(listed[role])
             _require(
                 names == listed_names,

@@ -29,3 +29,6 @@ repos:
       # past .gitignore.
       - id: check-added-large-files
         args: ["--maxkb=500"]
+        # The one reviewed exception: the validation mini-protocol is ~1.5 MB of
+        # filenames (no imagery), generated once and committed (EVAL-09).
+        exclude: ^protocols/tinyface_val\.json$

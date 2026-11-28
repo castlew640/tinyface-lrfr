@@ -36,10 +36,12 @@ def _img(path: Path, h: int, w: int, mode: str = "RGB", seed: int = 0) -> None:
 
 
 def _mat(path: Path, field: str, names: list[str]) -> None:
+    """Real layout: (N,1) cell of names plus an (N,1) uint16 ``*_ids`` column."""
     cell = np.empty((len(names), 1), dtype=object)
     for i, n in enumerate(names):
         cell[i, 0] = np.array([n])
-    scipy.io.savemat(str(path), {field: cell})
+    ids = np.array([int(n.split("_")[0]) for n in names], dtype=np.uint16).reshape(-1, 1)
+    scipy.io.savemat(str(path), {field: cell, field.replace("_set", "_ids"): ids})
 
 
 def make_tree(root: Path) -> Path:
@@ -135,10 +137,14 @@ def test_end_to_end_manifest_cache_and_protocol(tmp_path, archive_bytes):
     assert "evaluation code goes here" in show_text_files(root)
 
     report = inspect_protocol(root)
-    assert report["dirs"] == {"probe": 3, "match": 6, "distractor": 5, "identities": 3}
+    assert report["dirs"] == {
+        "probe": 3, "match": 6, "distractor": 5, "identities": 3, "gallery_only_identities": 0
+    }
     assert report["mat_matches_dirs"] is True
     assert "probe_set" in next(v for k, v in report["mat"].items() if k.endswith("probe_img_ID_pairs.mat"))
-    assert set(report["differs_from_expected"]) == {"probe", "match", "distractor", "identities"}
+    assert set(report["differs_from_expected"]) == {
+        "probe", "match", "distractor", "identities", "gallery_only_identities"
+    }
 
     man = build_manifest(root)
     assert man.counts() == {"Probe": 3, "Gallery_Match": 6, "Gallery_Distractor": 5, ROLE_TRAIN: 6}

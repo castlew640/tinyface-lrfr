@@ -51,9 +51,10 @@ __all__ = [
 TINYFACE_DRIVE_ID = "1xTZc7lNmWN33ECO2AKH6FycGdiqIK7W0"
 TINYFACE_ZIP_NAME = "tinyface.zip"
 
-#: sha256 of tinyface.zip. None until the first acquisition records it; after
-#: that, a reviewed commit sets it and every session verifies against it.
-TINYFACE_ZIP_SHA256: str | None = None
+#: sha256 of tinyface.zip (147,885,443 bytes). Recorded 2026-11-28 from the
+#: first Colab acquisition, and identical to an earlier, independent download
+#: on a different host, so it is cross-host verified. Every session checks it.
+TINYFACE_ZIP_SHA256: str | None = "4747c20c5bfd71c29f0eda156fc3a40c1c13c62ddba41297c3a9c28c0bd2bb44"
 
 #: The archive is ~141 MB. Anything far smaller is almost certainly Google's
 #: HTML interstitial or a quota page saved under the zip's name.

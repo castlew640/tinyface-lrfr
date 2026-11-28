@@ -34,8 +34,24 @@ Colab has moved to Python 3.13. Its preinstalled IPython 7.34 `autoreload` does 
 
 Follow-up before Phase 4: under `--no-deps`, the lockfile **downgrades** several packages Colab preinstalls: huggingface-hub 1.33.0→1.27.0, hf-xet 1.8.0→1.6.0, filelock 4.2.12→3.29.0, omegaconf 2.4.0→2.3.1. Data prep does not touch the affected code paths. Phase 4 loads CVLface checkpoints through Colab's transformers 5.23, though, so the pins should be re-synced to the runtime's versions before then.
 
+## Counts read from the files (DATA-02), 2026-11-28
+
+`inspect_protocol` on Colab reported Probe 3,728, Gallery_Match 4,443, and Gallery_Distractor 153,428. These match the literature. The directories and both `.mat` files agree (`mat_matches_dirs: true`). Each `.mat` has an `(N,1)` cell of names (`probe_set` / `gallery_set`) and an `(N,1)` uint16 id column (`probe_ids` / `gallery_ids`). The `.mat` files appear twice, in `Testing_Set/` and in `Face_Identification_Evaluation/`, with identical heads. **There are 2,563 probe identities, not 2,569:** 6 identities exist only in Gallery_Match. Step 6 of the notebook raised on exactly this, because Phase 3 had asserted that every gallery identity has a probe. `TINYFACE_EXPECTED` now records `identities=2563, gallery_only_identities=6`.
+
+## The Colab report, 2026-11-28 (phase2_report.json, read in full; gitignored)
+
+- **Archive:** sha256 `4747c20c…bb44`, 147,885,443 bytes, source `download`, now persisted to Drive. It is identical to the earlier accidental download on a different host, so it is cross-host verified. It is recorded as `TINYFACE_ZIP_SHA256`, and every later session checks it.
+- **Env:** host `colab`, CPU runtime, Python 3.13.18, torch 2.14.1+cpu, torchvision 0.29.1+cpu, numpy 2.4.6, scipy 1.16.3, `strict_versions=True`, no mismatches.
+- **Manifest:** 169,403 images (Probe 3,728 · Gallery_Match 4,443 · Gallery_Distractor 153,428 · Training_Set 7,804), sha256 `94ce3c40…0c3a`. All key, stem, and train/test-disjointness checks passed. Training_Set is one directory per identity (2,570), with files named `[PersonID]_[ImageName].jpg`, so labels parse from the filename as assumed.
+- **Cache:** 169,403 images decoded. Every source image is RGB, with no failures.
+- **Native sizes. This matters for Phase 5.** Probe, Gallery_Match, and Training_Set are **capped at 32×32**: the median is 32×32, and pixel area p50 = p95 = 1,024, p05 ≈ 720–736. Distractors are much smaller and far more varied: median 17×14, area p05/p50/p95 = 48/224/1,120, height 2–145 px. Consequences:
+  - The "~20×16 average" in the literature is the distractors' figure, not the probes'.
+  - ANLY-02 (Rank-1 by probe resolution band) will be **nearly degenerate**. Most probes sit at the 32×32 cap, so the bands need defining by the tail below 1,024 px, or the analysis needs reframing.
+  - Mates and distractors have different resolution distributions. A model that keys on image size could reject distractors without recognising anyone. That makes the distractor ablation (ANLY-03) more interesting, and it is worth stating in the pitfalls section.
+- **Val mini-protocol:** 500 held-out training identities, 693 probes, 819 mates, 20,000 distractors, seed 1337. Committed at `protocols/tinyface_val.json` after re-verifying its sha256 locally. It holds filenames only; the large-file hook exempts that one path.
+
 ## Open
 
-- First Colab run: confirm the sha256, the counts (update `TINYFACE_EXPECTED` if they differ), the `.mat` layout, and the Training_Set naming (labels are assumed to come from the `<id>_<n>` filename prefix; `build_manifest` raises if they do not).
-- Commit `protocols/tinyface_val.json` from that run.
+- The next Colab session re-verifies the archive against the committed `TINYFACE_ZIP_SHA256` (DATA-01 criterion 1). It does this automatically, copying from Drive.
+- Raw sample grids: the user's visual read is still to be recorded.
 - Alignment: choose a path (pre-aligned release via the Google Form, CVLface DFA aligner, RetinaFace, or a centre-crop fallback) after seeing native sizes and the raw grids.
