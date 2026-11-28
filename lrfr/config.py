@@ -39,6 +39,7 @@ __all__ = [
     "CONFIG_HASH_LEN",
     "Cfg",
     "DataCfg",
+    "EvalCfg",
     "LossCfg",
     "ModelCfg",
     "StorageCfg",
@@ -104,6 +105,22 @@ class TrainCfg:
 
 
 @dataclass
+class EvalCfg:
+    """Evaluation switches that change results silently, plus scorer sizing.
+
+    ``flip_test`` and ``fusion_method`` default to the reference script's values
+    and are recorded in every run manifest (INFRA-09).
+    """
+
+    flip_test: bool = True
+    fusion_method: str = "pre_norm_vector_add"
+    chunk: int = 256
+    topk: int = 50
+    save_score_matrix: bool = False
+    test_budget: int = 3
+
+
+@dataclass
 class StorageCfg:
     """Where artifacts go, and whether the durability mirror is active."""
 
@@ -122,6 +139,7 @@ class Cfg:
     model: ModelCfg = field(default_factory=ModelCfg)
     loss: LossCfg = field(default_factory=LossCfg)
     train: TrainCfg = field(default_factory=TrainCfg)
+    eval: EvalCfg = field(default_factory=EvalCfg)
     storage: StorageCfg = field(default_factory=StorageCfg)
 
 

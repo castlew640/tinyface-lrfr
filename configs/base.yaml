@@ -42,6 +42,20 @@ train:
   weight_decay: 0.0005
   amp: true
 
+eval:
+  # Reference-script defaults. Both change the number; both are recorded in
+  # every run manifest.
+  flip_test: true
+  fusion_method: pre_norm_vector_add
+  # Probes per scoring chunk: 256 x ~158K float32 is ~160 MB of scores.
+  chunk: 256
+  topk: 50
+  # The full float16 score matrix is ~1.2 GB on disk. Ranks and top-K are
+  # always kept; the full matrix only when asked for.
+  save_score_matrix: false
+  # Declared official test-protocol runs for the whole project.
+  test_budget: 3
+
 storage:
   # null defers to the host-resolved runs root from lrfr.env.resolve_env().
   # Set it only to override.
