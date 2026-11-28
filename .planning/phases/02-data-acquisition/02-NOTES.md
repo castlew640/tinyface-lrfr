@@ -28,6 +28,12 @@ What the accidental download revealed, recorded here because it cannot be unseen
 - `tinyface.zip` was 147,885,443 bytes with sha256 `4747c20c5bfd71c29f0eda156fc3a40c1c13c62ddba41297c3a9c28c0bd2bb44`. If the Colab first acquisition prints the same digest, that is a cross-host re-verification, and the digest becomes `TINYFACE_ZIP_SHA256`.
 - The archive contains `tinyface/Face_Identification_Evaluation/compute_AP.m`, which looks like a Market-1501-style `[ap, cmc] = compute_AP(...)`. The dataset's own evaluation therefore reports CMC and AP (mAP). Phase 3 must reconcile this with the AdaFace reference once the code can be read on Colab.
 
+## First Colab run, 2026-11-28: the bootstrap failed
+
+Colab has moved to Python 3.13. Its preinstalled IPython 7.34 `autoreload` does `from imp import reload`, and `imp` was removed in Python 3.12, so the bootstrap's `%load_ext autoreload` raised `ModuleNotFoundError`. The pinned install itself had succeeded. Colab's published freeze (googlecolab/backend-info, 2026-11-20) also showed the version check would have failed next: torch 2.14.1, torchvision 0.29.1, scipy 1.16.3 against the asserted 2.10.0 / 0.25.0 / >=1.18. Fixed in one commit: autoreload is best-effort in the shared bootstrap, `EXPECTED_VERSIONS` moved to the current runtime, and the lockfile checker now evaluates markers for Python 3.13.
+
+Follow-up before Phase 4: under `--no-deps`, the lockfile **downgrades** several packages Colab preinstalls: huggingface-hub 1.33.0→1.27.0, hf-xet 1.8.0→1.6.0, filelock 4.2.12→3.29.0, omegaconf 2.4.0→2.3.1. Data prep does not touch the affected code paths. Phase 4 loads CVLface checkpoints through Colab's transformers 5.23, though, so the pins should be re-synced to the runtime's versions before then.
+
 ## Open
 
 - First Colab run: confirm the sha256, the counts (update `TINYFACE_EXPECTED` if they differ), the `.mat` layout, and the Training_Set naming (labels are assumed to come from the `<id>_<n>` filename prefix; `build_manifest` raises if they do not).

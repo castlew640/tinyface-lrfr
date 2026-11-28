@@ -24,10 +24,10 @@
 # `#   - <name>  <spec or citation>` lines; other comment lines are prose.
 #
 # [preinstalled, asserted by lrfr.env, never installed here]
-#   - torch        ==2.10.0
-#   - torchvision  ==0.25.0
+#   - torch        ==2.14.1
+#   - torchvision  ==0.29.1
 #   - numpy        ==2.*
-#   - scipy        >=1.18
+#   - scipy        >=1.16
 #
 # [provided by the hosted runtime image]
 #   Entries (`- <name>  STACK.md:<line>`) must cite a STACK.md line stating

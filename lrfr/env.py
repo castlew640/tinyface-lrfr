@@ -83,11 +83,16 @@ _HOSTED_LOCAL_ROOTS: dict[str, str] = {
 #: Expected preinstalled versions on the hosted runtimes. These are asserted,
 #: never installed. Specs, not bare versions: numpy tracks the 2.x series and
 #: scipy needs a floor rather than an exact pin.
+#:
+#: Updated 2026-11-28 from torch 2.10.0 / torchvision 0.25.0 / scipy>=1.18 when
+#: Colab moved to Python 3.13 with torch 2.14.1, torchvision 0.29.1, and scipy
+#: 1.16.3 (googlecolab/backend-info pip-freeze.txt, 2026-11-20). Changing these
+#: is a deliberate, reviewed edit: every result is scoped to the versions here.
 EXPECTED_VERSIONS: dict[str, str] = {
-    "torch": "==2.10.0",
-    "torchvision": "==0.25.0",
+    "torch": "==2.14.1",
+    "torchvision": "==0.29.1",
     "numpy": "==2.*",
-    "scipy": ">=1.18",
+    "scipy": ">=1.16",
 }
 
 

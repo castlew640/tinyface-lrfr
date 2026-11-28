@@ -44,12 +44,12 @@ from lrfr.env import EXPECTED_VERSIONS  # noqa: E402
 
 STACK_MD = REPO_ROOT / ".planning" / "research" / "STACK.md"
 
-#: Python on the hosted runtimes (STACK.md: "Forced choice -- both Colab and
-#: Kaggle ship 3.12"). Requirement markers are evaluated for THIS version, not
+#: Python on the hosted runtimes: Colab moved from 3.12 to 3.13 by 2026-11
+#: (googlecolab/backend-info os-info.txt: Python 3.13.18). Requirement markers are evaluated for THIS version, not
 #: for whatever interpreter runs the check: the local venv may be newer, and a
 #: requirement gated on `python_version < "3.13"` is real on the host while
 #: invisible locally.
-TARGET_PYTHON = "3.12"
+TARGET_PYTHON = "3.13"
 
 QUARTET_HEADER = "[preinstalled, asserted by lrfr.env, never installed here]"
 RUNTIME_HEADER = "[provided by the hosted runtime image]"

@@ -21,6 +21,8 @@ If the accuracy number is not reproducible or not honestly reported, the project
 
 ## Technology Stack
 
+> **Runtime correction (2026-11-28).** Colab is now **Python 3.13.18, torch 2.14.1, torchvision 0.29.1, numpy 2.4.6, scipy 1.16.3, IPython 7.34** (googlecolab/backend-info, 2026-11-20). The 3.12 / 2.10.0 / 0.25.0 / scipy 1.18 figures in the tables below are stale; `lrfr/env.py:EXPECTED_VERSIONS` is the source of truth. Colab's IPython 7.x `autoreload` crashes on 3.13 (it imports `imp`), so the notebook bootstrap loads it best-effort. Kaggle's versions have not been re-checked.
+
 ## Headline Findings (read these first)
 
 ## Recommended Stack

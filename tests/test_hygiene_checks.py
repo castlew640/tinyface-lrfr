@@ -104,7 +104,7 @@ def test_a_genuine_citation_is_accepted(tmp_path) -> None:
 
 
 def test_pinning_a_preinstalled_framework_package_fails(tmp_path) -> None:
-    text = MANIFEST.read_text(encoding="utf-8") + "torch==2.10.0\n"
+    text = MANIFEST.read_text(encoding="utf-8") + "torch==2.14.1\n"
     result = _run(LOCKFILE_CHECK, str(_manifest(tmp_path, text)))
     assert result.returncode != 0
     assert "torch must never be installed" in result.stderr
