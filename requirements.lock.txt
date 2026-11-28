@@ -10,8 +10,8 @@
 # a replacement framework with no line in this file for anyone to grep for.
 #
 # Because resolution is off, this manifest must be CLOSED: every distribution
-# the four direct requirements (omegaconf, pytorch-metric-learning, safetensors,
-# huggingface-hub) reach is pinned below, except what the two header blocks
+# the five direct requirements (omegaconf, pytorch-metric-learning, safetensors,
+# huggingface-hub, gdown) reach is pinned below, except what the two header blocks
 # account for. scripts/04_check_lockfile.py proves that offline -- run it after
 # any change here.
 #
@@ -36,6 +36,7 @@
 #
 
 # --- Direct requirements ---
+gdown==6.1.0
 huggingface-hub==1.27.0
 omegaconf==2.3.1
 pytorch-metric-learning==2.9.0
@@ -44,7 +45,9 @@ safetensors==0.8.0
 # --- Transitive closure (excluding anything reached only through the quartet) ---
 antlr4-python3-runtime==4.9.3
 anyio==4.14.2
+beautifulsoup4==4.15.0
 certifi==2026.7.22
+charset-normalizer==3.5.3
 click==8.4.2
 filelock==3.29.0
 fsspec==2026.4.0
@@ -56,8 +59,12 @@ idna==3.18
 joblib==1.5.3
 narwhals==2.24.0
 packaging==26.3
+pysocks==1.7.1
 pyyaml==6.0.3
+requests==2.34.2
 scikit-learn==1.9.0
+soupsieve==4.1.3
 threadpoolctl==3.6.0
 tqdm==4.70.0
 typing-extensions==4.15.0
+urllib3==2.8.0

@@ -58,6 +58,8 @@ __all__ = [
     "EXPECTED_VERSIONS",
     "detect_host",
     "resolve_env",
+    "colab_drive_dir",
+    "offer_download",
     "HOST_COLAB",
     "HOST_KAGGLE",
     "HOST_LOCAL",
@@ -87,6 +89,39 @@ EXPECTED_VERSIONS: dict[str, str] = {
     "numpy": "==2.*",
     "scipy": ">=1.18",
 }
+
+
+#: Where Colab mounts Google Drive. DATA SOURCE ONLY: the write-once, sha256-
+#: verified TinyFace archive is kept here so a new session can skip the
+#: download. Checkpoints, embeddings, and results never go to Drive (FUSE
+#: mid-write truncation); they use LocalStore plus the Hub mirror.
+_COLAB_DRIVE_MOUNT = "/content/drive"
+
+
+def colab_drive_dir(subdir: str = "tinyface") -> Path | None:
+    """Mount Google Drive on Colab and return ``MyDrive/<subdir>``, else None.
+
+    Interactive on first call (Colab asks for authorisation). On any other host
+    this returns None and the caller downloads instead.
+    """
+    if detect_host() != HOST_COLAB:
+        return None
+    from google.colab import drive  # type: ignore[import-not-found]
+
+    drive.mount(_COLAB_DRIVE_MOUNT)
+    target = Path(_COLAB_DRIVE_MOUNT) / "MyDrive" / subdir
+    target.mkdir(parents=True, exist_ok=True)
+    return target
+
+
+def offer_download(path: Path) -> None:
+    """Trigger a browser download of ``path`` on Colab, otherwise print its location."""
+    if detect_host() == HOST_COLAB:
+        from google.colab import files  # type: ignore[import-not-found]
+
+        files.download(str(path))
+    else:
+        print(f"[lrfr.env] file is at {path}")
 
 
 class EnvVersionError(RuntimeError):

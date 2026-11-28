@@ -44,6 +44,11 @@ runs/
 # download; they belong under data/, never in git.
 *.mat
 
+# The Phase 2 session report embeds the evaluation code shipped inside the
+# licensed archive. It is read locally and summarised in the phase notes; the
+# file itself is never committed.
+phase2_report.json
+
 # --- Environments ---
 .venv/
 venv/

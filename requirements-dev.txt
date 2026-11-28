@@ -9,6 +9,8 @@
 # PROVENANCE: every distribution below was verified against its PyPI repository
 # metadata at a blocking human gate before first install (plan 01-01 Task 1;
 # threats T-01-01 / T-01-SC). All eleven resolved to their expected upstream.
+# gdown was added for Phase 2 after the same check on 2026-11-28: PyPI
+# metadata points at github.com/wkentaro/gdown (MIT), its known upstream.
 # Versions are exact `==` pins resolved at install time. Adding a package here
 # requires a fresh legitimacy check -- note that two of these are hyphenated on
 # PyPI but underscored on import, the shape typosquats exploit:
@@ -50,6 +52,7 @@ pytorch-metric-learning==2.9.0
 # --- Artifacts / durability ---
 safetensors==0.8.0
 huggingface-hub==1.27.0
+gdown==6.1.0
 
 # --- Test + hygiene tooling ---
 # nbstripout strips notebook OUTPUTS, which can embed rendered face crops.

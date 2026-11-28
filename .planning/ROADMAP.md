@@ -61,6 +61,7 @@ Plans:
 **Mode:** mvp
 **Depends on**: Phase 1
 **Requirements**: DATA-01, DATA-02, DATA-03, DATA-04, DATA-05, DATA-06, DATA-07
+**Notes**: `phases/02-data-acquisition/02-NOTES.md`
 **Success Criteria** (what must be TRUE):
 
   1. The TinyFace archive is on persistent storage with a recorded SHA256 that re-verifies from a second, later session.
@@ -156,7 +157,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 (Phases 2 and 3
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Reproducibility Rig | 4/4 | Complete | 2026-11-20 |
-| 2. Data Acquisition & Preparation | 0/TBD | Not started | - |
+| 2. Data Acquisition & Preparation | built | Code + Colab notebook ready; awaiting first real-data run; alignment deferred | - |
 | 3. Frozen Evaluation Harness | built | Harness done on synthetic data; 3 items close with real data | - |
 | 4. Calibration Gate & Zero-Training Baseline | 0/TBD | Not started | - |
 | 5. Zero-Training Analysis | 0/TBD | Not started | - |

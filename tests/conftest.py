@@ -45,3 +45,20 @@ def base_cfg():
     is the same resolution path a notebook or script uses.
     """
     return load_config(REPO_ROOT / "configs" / "base.yaml", [f"seed={FIXTURE_SEED}"])
+
+
+@pytest.fixture(autouse=True)
+def _no_dataset_download(monkeypatch):
+    """No test may download the dataset. Tests run where the data must not go.
+
+    TinyFace is licensed imagery, and the test machine is not a place the
+    project puts it. Any path that falls through to a real download fails
+    instead. Tests that need a download stand-in patch ``_download`` themselves,
+    which overrides this.
+    """
+    import lrfr.data.acquire as acquire
+
+    def refuse(*args, **kwargs):
+        raise AssertionError("a test tried to download the real dataset")
+
+    monkeypatch.setattr(acquire, "_download", refuse)
