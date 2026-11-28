@@ -78,3 +78,30 @@ def test_acquire_refuses_without_disk_space(tmp_path):
 def test_acquire_is_covered_by_the_download_guard(tmp_path):
     with pytest.raises(AssertionError, match="download the real dataset"):
         acquire_toolkit(tmp_path, min_free_bytes=0)
+
+
+def test_locate_archive_and_copy_local(tmp_path):
+    from lrfr.data.acquire import locate_archive
+    from lrfr.data.toolkit import copy_local
+
+    drive = tmp_path / "drive"
+    drive.mkdir()
+    (drive / "tinyface.zip").write_bytes(b"x")
+    with pytest.raises(ArchiveError, match="found \\[\\]"):
+        locate_archive(drive)
+    _zip(drive / "aligned.zip", {"aligned_pad_0.1_pad_high/Probe/1_1.jpg": b"x"})
+    found = locate_archive(drive)
+    assert found.name == "aligned.zip"
+    local = copy_local(found, tmp_path / "session")
+    assert local.read_bytes() == found.read_bytes()
+    assert list_archive(local)["tinyface"]["n_files"] == 0  # path has no 'tinyface' in it
+    (drive / "other.tar").write_bytes(b"x")
+    with pytest.raises(ArchiveError, match="exactly one"):
+        locate_archive(drive)
+
+
+def test_non_zip_is_reported_not_parsed(tmp_path):
+    f = tmp_path / "a.tar"
+    f.write_bytes(b"\x1f\x8b\x08\x00rest")
+    r = list_archive(f)
+    assert r["is_zip"] is False and r["magic_hex"].startswith("1f8b")

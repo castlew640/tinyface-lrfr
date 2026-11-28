@@ -38,6 +38,7 @@ __all__ = [
     "TOOLKIT_DRIVE_ID",
     "TOOLKIT_ZIP_NAME",
     "acquire_toolkit",
+    "copy_local",
     "list_archive",
 ]
 
@@ -98,6 +99,11 @@ def list_archive(zip_path: Path, *, sample: int = 8) -> dict[str, Any]:
     the TinyFace-related paths.
     """
     zip_path = Path(zip_path)
+    if not zipfile.is_zipfile(zip_path):
+        with open(zip_path, "rb") as fh:
+            magic = fh.read(8).hex()
+        return {"archive": str(zip_path), "archive_bytes": zip_path.stat().st_size,
+                "is_zip": False, "magic_hex": magic}
     with zipfile.ZipFile(zip_path) as zf:
         infos = zf.infolist()
 
@@ -123,6 +129,7 @@ def list_archive(zip_path: Path, *, sample: int = 8) -> dict[str, Any]:
     return {
         "archive": str(zip_path),
         "archive_bytes": zip_path.stat().st_size,
+        "is_zip": True,
         "n_members": len(infos),
         "n_files": len(files),
         "uncompressed_bytes": sum(i.file_size for i in files),
@@ -142,3 +149,11 @@ def list_archive(zip_path: Path, *, sample: int = 8) -> dict[str, Any]:
         },
         "sample": [i.filename for i in files[:sample]],
     }
+
+
+def copy_local(src: Path, data_root: Path) -> Path:
+    """Copy a hand-placed archive (e.g. from Drive) into the session, once."""
+    dest = Path(data_root) / Path(src).name
+    if not dest.exists() or dest.stat().st_size != Path(src).stat().st_size:
+        _acquire._copy_atomic(Path(src), dest)
+    return dest

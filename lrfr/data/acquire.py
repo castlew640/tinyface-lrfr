@@ -43,6 +43,7 @@ __all__ = [
     "describe_tree",
     "extract_archive",
     "find_dir",
+    "locate_archive",
     "sha256_file",
     "show_text_files",
 ]
@@ -193,6 +194,22 @@ def extract_archive(archive: Archive, dest: Path) -> Path:
             zf.extract(info, dest)
     marker.write_text(archive.sha256 + "\n")
     return dest
+
+
+def locate_archive(directory: Path, *, exclude: tuple[str, ...] = (TINYFACE_ZIP_NAME,)) -> Path:
+    """The single archive in ``directory`` other than ``exclude``. Raises on 0 or >1.
+
+    For a file the user placed by hand (e.g. the AdaFace aligned release
+    uploaded to Drive), whose exact name is not known in advance.
+    """
+    exts = (".zip", ".tar", ".tar.gz", ".tgz", ".7z", ".rar")
+    hits = sorted(
+        p for p in Path(directory).iterdir()
+        if p.is_file() and p.name not in exclude and p.name.lower().endswith(exts)
+    )
+    if len(hits) != 1:
+        raise ArchiveError(f"expected exactly one archive besides {exclude} in {directory}, found {[h.name for h in hits]}")
+    return hits[0]
 
 
 def find_dir(root: Path, name: str) -> Path:

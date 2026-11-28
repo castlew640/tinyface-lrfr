@@ -77,3 +77,4 @@ dist/
 # Toolkit listing reports from notebooks/11 (names and sizes of a third-party
 # archive whose terms forbid redistribution).
 toolkit_listing.json
+adaface_aligned_listing.json
