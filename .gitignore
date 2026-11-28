@@ -74,3 +74,6 @@ dist/
 
 # Windows "downloaded from the internet" sidecars created when copying into WSL.
 *:Zone.Identifier
+# Toolkit listing reports from notebooks/11 (names and sizes of a third-party
+# archive whose terms forbid redistribution).
+toolkit_listing.json
