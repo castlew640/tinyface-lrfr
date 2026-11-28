@@ -6,13 +6,15 @@ The goal is a **reproducible, honestly reported** Rank-1 / Rank-20 identificatio
 
 ## Status
 
-**Phase 1 of 6, the reproducibility rig, is complete.** There is no accuracy result yet. Phase 1 is the infrastructure that makes a later result trustworthy:
+**Phase 1 (reproducibility rig) is complete, and the Phase 3 evaluation harness is built and tested on a synthetic protocol of TinyFace's exact shape.** There is no accuracy result yet. Phase 1 is the infrastructure that makes a later result trustworthy:
 
 - **Seeded and resumable.** All four RNG streams are seeded and checkpointed. A training run killed mid-flight and resumed reproduces the uninterrupted loss trajectory exactly on CPU (`scripts/01_kill_resume_demo.py`).
 - **Crash-safe artifacts.** Every artifact is written atomically. A killed write leaves the previous checkpoint intact and loadable.
 - **Survives preemption.** Checkpoints, embeddings, and results are mirrored to a private Hugging Face repository so they outlive a free-tier session. Face imagery is structurally excluded from that mirror.
 - **Pinned notebook environment.** Notebooks install from a closed, pinned manifest with dependency resolution disabled, so the host's preinstalled PyTorch build is never replaced.
 - **No logic or outputs in notebooks.** Notebook outputs are stripped at commit time, and a checker proves every notebook cell is a call into the `lrfr` package rather than inline logic.
+
+The evaluation harness (`lrfr/eval/`) builds the gallery as match ∪ distractors and refuses to score a protocol whose counts, mates, or identity sets are wrong. It ranks by a chunked counting reduction (full 3,728 × 157,871 in seconds, under 2 GB), agrees with a port of the reference `DIR_FAR` at every rank, charges an append-only test-run budget before scoring, and writes a manifest of every result-affecting switch. Run `scripts/05_eval_synthetic_demo.py --runs-root <dir>` to see it end to end with no data.
 
 The roadmap is in [`.planning/ROADMAP.md`](.planning/ROADMAP.md).
 

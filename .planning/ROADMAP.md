@@ -19,7 +19,7 @@ Adaptation experiments (LoRA, full-fine-tune control) and the super-resolution a
 
 Decimal phases appear between their surrounding integers in numeric order.
 
-- [ ] **Phase 1: Reproducibility Rig** - Pinned, seeded, host-aware project skeleton that survives preemption
+- [x] **Phase 1: Reproducibility Rig** - Pinned, seeded, host-aware project skeleton that survives preemption
 - [ ] **Phase 2: Data Acquisition & Preparation** - TinyFace imagery and official protocol files, verified and turned into an auditable manifest and cache
 - [ ] **Phase 3: Frozen Evaluation Harness** - Protocol, scorer, and metrics that fail loudly rather than silently inflating accuracy
 - [ ] **Phase 4: Calibration Gate & Zero-Training Baseline** - Known-answer test: published weights through the harness must land on the published figure
@@ -77,6 +77,7 @@ Plans:
 **Mode:** mvp
 **Depends on**: Phase 1 (deliberately NOT Phase 2 — testable against a synthetic protocol of identical shape, so it can run in parallel with data acquisition)
 **Requirements**: EVAL-01, EVAL-02, EVAL-03, EVAL-04, EVAL-05, EVAL-06, EVAL-07, EVAL-08, EVAL-09, EVAL-10, INFRA-09
+**Notes**: `phases/03-frozen-evaluation-harness/03-NOTES.md` (metric sentence, reference-code findings, open items)
 **Success Criteria** (what must be TRUE):
 
   1. The operative metric definition — closed-set CMC versus open-set DIR@FAR, and how distractors are handled — is resolved against the official evaluation code shipped with the dataset and written down in one unambiguous sentence.
@@ -154,9 +155,9 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 → 6 (Phases 2 and 3
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Reproducibility Rig | 1/4 | In Progress|  |
+| 1. Reproducibility Rig | 4/4 | Complete | 2026-11-20 |
 | 2. Data Acquisition & Preparation | 0/TBD | Not started | - |
-| 3. Frozen Evaluation Harness | 0/TBD | Not started | - |
+| 3. Frozen Evaluation Harness | built | Harness done on synthetic data; 3 items close with real data | - |
 | 4. Calibration Gate & Zero-Training Baseline | 0/TBD | Not started | - |
 | 5. Zero-Training Analysis | 0/TBD | Not started | - |
 | 6. Annotated Notebook & Writeup | 0/TBD | Not started | - |

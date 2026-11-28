@@ -13,11 +13,11 @@ Requirements for initial release. Each maps to roadmap phases.
 - [x] **INFRA-02**: A single `seed_everything` call fixes Python, NumPy, torch-CPU, and torch-CUDA RNG state, and every run records its seed
 - [x] **INFRA-03**: Host detection identifies Colab vs Kaggle vs local and resolves persistent-storage paths accordingly
 - [x] **INFRA-04**: Core logic lives in an importable package; notebooks are thin clients that import it rather than duplicating logic
-- [ ] **INFRA-05**: Notebook outputs are stripped before commit so embedded base64 face images never enter git history
+- [x] **INFRA-05**: Notebook outputs are stripped before commit so embedded base64 face images never enter git history
 - [x] **INFRA-06**: Training checkpoints capture model, margin head, optimizer, scheduler, AMP scaler, epoch/step counters, all four RNG streams, and a config hash
 - [x] **INFRA-07**: Checkpoints are written atomically (temp → fsync → replace) so a preemption mid-write cannot truncate and destroy a run
-- [ ] **INFRA-08**: A kill-and-resume test demonstrates that an interrupted run resumes to the same loss trajectory as an uninterrupted run with the same seed
-- [ ] **INFRA-09**: Every run emits a manifest recording config, git SHA, seed, and the evaluation flags that silently affect results (flip-test, fusion method)
+- [x] **INFRA-08**: A kill-and-resume test demonstrates that an interrupted run resumes to the same loss trajectory as an uninterrupted run with the same seed
+- [x] **INFRA-09**: Every run emits a manifest recording config, git SHA, seed, and the evaluation flags that silently affect results (flip-test, fusion method)
 
 ### Data Acquisition & Preparation
 
@@ -31,16 +31,16 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Evaluation Harness
 
-- [ ] **EVAL-01**: The gallery is constructed as the official match set unioned with the full distractor set; its exact shape is asserted and printed alongside every accuracy figure
-- [ ] **EVAL-02**: Probe/mate counts are asserted, not merely printed, so broken gallery construction cannot silently shrink the denominator and inflate accuracy
-- [ ] **EVAL-03**: Train and test identity sets are asserted disjoint
+- [x] **EVAL-01**: The gallery is constructed as the official match set unioned with the full distractor set; its exact shape is asserted and printed alongside every accuracy figure
+- [x] **EVAL-02**: Probe/mate counts are asserted, not merely printed, so broken gallery construction cannot silently shrink the denominator and inflate accuracy
+- [x] **EVAL-03**: Train and test identity sets are asserted disjoint
 - [ ] **EVAL-04**: The operative metric definition (closed-set CMC vs open-set DIR@FAR, and distractor handling) is resolved against the official evaluation code shipped with the dataset and written down in one unambiguous sentence
-- [ ] **EVAL-05**: Rank computation uses a counting reduction rather than a full sort, chunked over probes, keeping peak memory well below free-tier limits
-- [ ] **EVAL-06**: The full similarity score matrix and per-probe top-K results are retained so downstream analyses never require re-running extraction
-- [ ] **EVAL-07**: Rank-1, Rank-5, Rank-10, and Rank-20 are computed together and validated against hand-computed cases
-- [ ] **EVAL-08**: The evaluation module never imports from the training module, enforced by a test, so any checkpoint including an off-the-shelf one can be scored
+- [x] **EVAL-05**: Rank computation uses a counting reduction rather than a full sort, chunked over probes, keeping peak memory well below free-tier limits
+- [x] **EVAL-06**: The full similarity score matrix and per-probe top-K results are retained so downstream analyses never require re-running extraction
+- [x] **EVAL-07**: Rank-1, Rank-5, Rank-10, and Rank-20 are computed together and validated against hand-computed cases
+- [x] **EVAL-08**: The evaluation module never imports from the training module, enforced by a test, so any checkpoint including an off-the-shelf one can be scored
 - [ ] **EVAL-09**: A validation mini-protocol carved from training identities exists for all model selection, generated once and committed
-- [ ] **EVAL-10**: Test-protocol runs are counted against a declared budget in an append-only log that is published in the final writeup
+- [x] **EVAL-10**: Test-protocol runs are counted against a declared budget in an append-only log that is published in the final writeup
 
 ### Baseline & Calibration
 
@@ -125,11 +125,11 @@ Which phases cover which requirements. Updated during roadmap creation.
 | INFRA-02 | Phase 1 | Complete |
 | INFRA-03 | Phase 1 | Complete |
 | INFRA-04 | Phase 1 | Complete |
-| INFRA-05 | Phase 1 | Pending |
+| INFRA-05 | Phase 1 | Complete |
 | INFRA-06 | Phase 1 | Complete |
 | INFRA-07 | Phase 1 | Complete |
-| INFRA-08 | Phase 1 | Pending |
-| INFRA-09 | Phase 3 | Pending |
+| INFRA-08 | Phase 1 | Complete |
+| INFRA-09 | Phase 3 | Complete |
 | DATA-01 | Phase 2 | Pending |
 | DATA-02 | Phase 2 | Pending |
 | DATA-03 | Phase 2 | Pending |
@@ -137,16 +137,16 @@ Which phases cover which requirements. Updated during roadmap creation.
 | DATA-05 | Phase 2 | Pending |
 | DATA-06 | Phase 2 | Pending |
 | DATA-07 | Phase 2 | Pending |
-| EVAL-01 | Phase 3 | Pending |
-| EVAL-02 | Phase 3 | Pending |
-| EVAL-03 | Phase 3 | Pending |
-| EVAL-04 | Phase 3 | Pending |
-| EVAL-05 | Phase 3 | Pending |
-| EVAL-06 | Phase 3 | Pending |
-| EVAL-07 | Phase 3 | Pending |
-| EVAL-08 | Phase 3 | Pending |
-| EVAL-09 | Phase 3 | Pending |
-| EVAL-10 | Phase 3 | Pending |
+| EVAL-01 | Phase 3 | Complete |
+| EVAL-02 | Phase 3 | Complete |
+| EVAL-03 | Phase 3 | Complete |
+| EVAL-04 | Phase 3 | Resolved vs reference code; confirm vs zip's code in Phase 2 |
+| EVAL-05 | Phase 3 | Complete |
+| EVAL-06 | Phase 3 | Complete |
+| EVAL-07 | Phase 3 | Complete |
+| EVAL-08 | Phase 3 | Complete |
+| EVAL-09 | Phase 3 | Generator done; committed file needs real data |
+| EVAL-10 | Phase 3 | Complete |
 | BASE-01 | Phase 4 | Pending |
 | BASE-02 | Phase 4 | Pending |
 | BASE-03 | Phase 4 | Pending |
@@ -184,4 +184,4 @@ excluded from the v1 roadmap.
 
 ---
 *Requirements defined: 2026-07-30*
-*Last updated: 2026-07-30 after roadmap creation (traceability populated)*
+*Last updated: 2026-11-28 after Phase 3 harness build (see phases/03-frozen-evaluation-harness/03-NOTES.md)*
